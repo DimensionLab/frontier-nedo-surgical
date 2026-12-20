@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Soft tissue in the browser: learned solver on WebGPU</title>
+    <style>
+      :root { color-scheme: dark; }
+      html, body { margin: 0; height: 100%; background: #101418; color: #e8ecef;
+        font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      #view { position: fixed; inset: 0; }
+      #panel { position: fixed; top: 12px; left: 12px; width: 300px; padding: 12px 14px;
+        background: rgba(16, 20, 24, 0.88); border: 1px solid #2b333b; border-radius: 8px; }
+      #panel h1 { font-size: 15px; margin: 0 0 8px; }
+      #panel table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      #panel td { padding: 2px 0; }
+      #panel td:last-child { text-align: right; }
+      #panel .bad { color: #ff8a80; }
+      #panel .ok { color: #9be59b; }
+      #panel label { display: block; margin-top: 8px; }
+      #panel button { margin-top: 10px; padding: 6px 10px; border-radius: 6px; border: 1px solid #3a4651;
+        background: #1d252c; color: inherit; cursor: pointer; }
+      #panel button:focus-visible, #panel input:focus-visible { outline: 2px solid #6cb6ff; outline-offset: 2px; }
+      #status { margin-top: 8px; color: #b7c0c8; }
+    </style>
+  </head>
+  <body>
+    <div id="view" aria-label="3D view of the organ and the probe"></div>
+    <div id="panel">
+      <h1>Organ under a probe</h1>
+      <table>
+        <tr><td>Runtime</td><td id="ep">-</td></tr>
+        <tr><td>Mesh</td><td id="mesh">-</td></tr>
+        <tr><td>Frames per second</td><td id="fps">-</td></tr>
+        <tr><td>Step time (median)</td><td id="ms">-</td></tr>
+        <tr><td>Residual ratio</td><td id="ratio">-</td></tr>
+        <tr><td>Smallest contact distance</td><td id="dist">-</td></tr>
+        <tr><td>Simulated time</td><td id="time">-</td></tr>
+      </table>
+      <label><input type="checkbox" id="mouse" /> Move the probe with the mouse (drag; wheel presses)</label>
+      <button id="reset" type="button">Restart</button>
+      <div id="status">Loading…</div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.webgpu.min.js"></script>
+    <script type="importmap">
+      { "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+    </script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

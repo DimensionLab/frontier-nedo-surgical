@@ -1,0 +1,14 @@
+schema = 1
+id = "frontier-nedo-surgical"
+kind = "solver"
+name = "Surgical simulators (NeDO)"
+version = "0.1.0"
+licence = "Apache-2.0"
+data_model_version = "1.1"
+description = "Soft tissue under instruments, guidewires in vessels and sutures for the NeDO learned solver; real-time organ step with ONNX/WebGPU export."
+
+[api]
+problems = ">=1,<2"
+
+[problems]
+surgical = "frontier_nedo_surgical.scenarios:PROBLEMS"

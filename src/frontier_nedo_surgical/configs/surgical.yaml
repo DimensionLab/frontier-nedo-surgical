@@ -1,0 +1,68 @@
+# Learned iterative solver for surgical and interventional simulators (no dataset).
+# Organ lobe under a probe or a grasper, guidewire or catheter in a vessel tree, running suture.
+# Needs the frontier-nedo and frontier-nedo-surgical extensions in the runtime.
+task: learned_solver
+name: surgical
+description: Soft tissue under instruments, wires in vessels and sutures; trained on the energy alone.
+solver: {name: nedo, params: {width: 96, depth: 1, history: 1}}
+scenarios:
+  - {name: surgical/organ_probe, weight: 1.0}
+  - {name: surgical/organ_grasp, weight: 1.0}
+  # quasi-static wire steps with a mass-scaled proximal term (see vessel_wire's docstring)
+  - {name: surgical/vessel_wire, weight: 1.5, params: {mass_scale: 1000}}
+  - {name: surgical/suture_close, weight: 1.5}
+train:
+  steps: 40000
+  batch_size: 8
+  pool_size: 16
+  lr: 3.0e-4
+  warmup_steps: 500
+  iteration_budgets: [5, 10, 20]
+  horizons: [1, 2, 4, 8, 16, 32, 64]
+  horizon_unlock_steps: 2000
+  curriculum_steps: 5000
+  eval_every: 10000
+  save_every: 2500
+  max_minutes: 150
+  out_dir: runs/learned-solver/surgical
+eval:
+  cases:
+    - name: organ-probe
+      scenario: surgical/organ_probe
+      params: {size: 0.055, aspect_y: 0.7, aspect_z: 0.45, resolution: 9, young: 5000, poisson: 0.47, ligament_stiffness: 20, contact_force: 0.5, probe_force: 2.0, probe_radius: 0.005, probe_x: 0.1, probe_y: 0.0, probe_tilt: 0.2, indent: 0.01, sweep: 0.01, friction: 0.2}
+      steps: 72
+      iterations: 10
+      fallback: 0.05
+      tolerance: 2.0e-4
+    - name: organ-probe-realtime
+      scenario: surgical/organ_probe
+      params: {size: 0.055, aspect_y: 0.7, aspect_z: 0.45, resolution: 7, young: 5000, poisson: 0.47, ligament_stiffness: 20, contact_force: 0.5, probe_force: 2.0, probe_radius: 0.005, probe_x: 0.1, probe_y: 0.0, probe_tilt: 0.2, indent: 0.01, sweep: 0.01, friction: 0.2, dt: 0.016666666666666666}
+      steps: 36
+      iterations: 5
+      fallback: 0.25
+      tolerance: 2.0e-4
+    - name: organ-grasp
+      scenario: surgical/organ_grasp
+      params: {size: 0.055, aspect_y: 0.7, aspect_z: 0.45, resolution: 9, young: 5000, poisson: 0.47, ligament_stiffness: 20, contact_force: 0.5, grasp_x: -0.1, grasp_y: 0.0, grasp_radius: 0.008, grip_stiffness: 100, lift: 0.02, pull: 0.005}
+      steps: 72
+      iterations: 10
+      fallback: 0.05
+    - name: guidewire-branch
+      scenario: surgical/vessel_wire
+      params: {device: guidewire, vessel_radius: 0.004, branch_ratio: 0.75, branch_angle: 0.6, young: 7.5e10, diameter: 4.6e-4, density: 6500, spacing: 0.0025, tip_start: 0.03, tip_angle: 0.7, tip_roll: 1.5708, friction: 0.1, contact_force: 0.5, speed: 0.04, mass_scale: 1000}
+      steps: 120
+      iterations: 10
+      fallback: 0.1
+    - name: catheter-branch
+      scenario: surgical/vessel_wire
+      params: {device: catheter, vessel_radius: 0.004, branch_ratio: 0.75, branch_angle: 0.6, young: 3.0e7, diameter: 2.0e-3, density: 1200, spacing: 0.0025, tip_start: 0.03, tip_angle: 0.6, tip_roll: -1.5708, friction: 0.1, contact_force: 0.5, speed: 0.04, mass_scale: 1000}
+      steps: 120
+      iterations: 10
+      fallback: 0.1
+    - name: suture-close
+      scenario: surgical/suture_close
+      params: {gap: 0.004, bites: 4, young: 3.0e4, poisson: 0.47, spacing: 0.00125, thread_diameter: 3.0e-4, thread_young: 2.0e9, bite_stiffness: 2000, contact_force: 0.1, pull: 0.02}
+      steps: 90
+      iterations: 10
+      fallback: 0.05
+logging: {project: learned-solvers}

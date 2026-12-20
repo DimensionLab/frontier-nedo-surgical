@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "model_params": {
+    "width": 96,
+    "depth": 1,
+    "history": 1,
+    "initial_scale": 0.0001
+  },
+  "architecture": "NeDO (frontier-nedo), 113380 parameters",
+  "scenarios": ["organ_probe", "organ_grasp", "vessel_wire", "suture_close"],
+  "run": "medical",
+  "description": "Soft tissue under instruments, wires in vessels and sutures; trained on the energy alone.",
+  "training": "energy only (no data); muon optimiser, iteration budgets [5, 10, 20], checkpoint at step 22500 of 40000",
+  "example": "surgical/organ_probe",
+  "source": {
+    "checkpoint": "last.pt",
+    "sha256": "a35cf9185f22fd22846f6da3a866198ff12419f3513c124e83a5b80974e80f1c",
+    "git_sha": null,
+    "frontier_train_version": "0.9.6"
+  },
+  "eval": {
+    "eval/organ-probe/residual_ratio": 0.012036818461173243,
+    "eval/organ-probe/residual_ratio_p90": 0.02275951472309513,
+    "eval/organ-probe/steps_completed": 72.0,
+    "eval/organ-probe/obstacle_penetrations": 0.0,
+    "eval/organ-grasp/residual_ratio": 0.012265267459399001,
+    "eval/organ-grasp/residual_ratio_p90": 0.023910416133347885,
+    "eval/organ-grasp/steps_completed": 72.0,
+    "eval/organ-grasp/obstacle_penetrations": 0.0,
+    "eval/guidewire-branch/residual_ratio": 1.0,
+    "eval/guidewire-branch/residual_ratio_p90": 1.0,
+    "eval/guidewire-branch/steps_completed": 120.0,
+    "eval/guidewire-branch/obstacle_penetrations": 3.0,
+    "eval/catheter-branch/residual_ratio": 0.2541543091188728,
+    "eval/catheter-branch/residual_ratio_p90": 0.3426563458586285,
+    "eval/catheter-branch/steps_completed": 120.0,
+    "eval/catheter-branch/obstacle_penetrations": 0.0,
+    "eval/suture-close/residual_ratio": 0.4021255713585681,
+    "eval/suture-close/residual_ratio_p90": 0.8234268492986269,
+    "eval/suture-close/steps_completed": 90.0,
+    "eval/suture-close/obstacle_penetrations": 0.0,
+    "eval/residual_ratio": 0.33611639327960263
+  }
+}

@@ -1,0 +1,44 @@
+[project]
+name = "frontier-nedo-surgical"
+version = "0.1.0"
+license = "Apache-2.0"
+description = "Surgical and interventional simulators on the Neural Deformation Optimizer: soft tissue under instruments, guidewires in vessels, sutures"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+# The Frontier SDK (`frontier.solvers`) comes with the Frontier runtime; see frontier-nedo.
+dependencies = [
+  "frontier-nedo>=0.1,<0.2",
+  "frontier-plugins>=1,<2",
+  "scipy>=1.11",
+  "torch>=2.4",
+]
+
+[project.optional-dependencies]
+onnx = ["onnx>=1.16", "onnxruntime>=1.18"]
+
+[project.urls]
+Source = "https://github.com/DimensionLab/frontier-nedo-surgical"
+
+[project.entry-points."frontier.plugins"]
+frontier-nedo-surgical = "frontier_nedo_surgical"
+
+[project.entry-points."frontier.problems"]
+surgical = "frontier_nedo_surgical.scenarios:PROBLEMS"
+
+[project.entry-points."frontier.examples"]
+surgical = "frontier_nedo_surgical.examples:examples"
+
+[build-system]
+requires = ["uv_build>=0.8.9,<0.9.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "UP", "B", "SIM", "I"]
+
+# In the Frontier monorepo the NeDO extension is a sibling workspace member; the standalone
+# repository installs it from its own repository.
+[tool.uv.sources]
+frontier-nedo = { workspace = true }

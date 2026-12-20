@@ -1,0 +1,42 @@
+# Learned iterative solver for a guidewire with bending and twist in a curved vessel (no dataset).
+# Insertion (pinned_offset_x) and hub roll (roll) are inputs; wall contact is the IPC barrier.
+# Needs the frontier-nedo and frontier-nedo-surgical extensions in the runtime.
+# To fine-tune a trained NeDO network, add `init_from: <checkpoint>` under train.
+task: learned_solver
+name: surgical-guidewire
+description: Guidewire with bending and twist pushed and rolled through a curved vessel; trained on the energy alone.
+solver: {name: nedo, params: {width: 96, depth: 1, history: 1}}
+scenarios:
+  - {name: surgical/guidewire_insertion, weight: 1.0}
+train:
+  steps: 3000
+  batch_size: 4
+  pool_size: 8
+  lr: 1.0e-4
+  warmup_steps: 100
+  iteration_budgets: [5, 10, 20]
+  horizons: [1, 2, 4, 8, 16, 32]
+  horizon_unlock_steps: 300
+  curriculum_steps: 300
+  eval_every: 100000
+  save_every: 250
+  log_every: 25
+  max_minutes: 240
+  out_dir: runs/learned-solver/surgical-guidewire
+eval:
+  rollouts: false
+  cases:
+    - name: guidewire-two-bends
+      scenario: surgical/guidewire_insertion
+      params: {roll_rate: 2.0, vessel_radius: 0.002, bend_radius_1: 0.02, bend_angle_1: 1.2, bend_radius_2: 0.015, bend_angle_2: 0.8, tip_angle: 0.6, tip_start: -0.01, speed: 0.04, friction: 0.1}
+      steps: 90
+      iterations: 10
+      fallback: 0.05
+    # the same case with the cubic barrier (better conditioned contact)
+    - name: guidewire-two-bends-cubic
+      scenario: surgical/guidewire_insertion
+      params: {contact: cubic, roll_rate: 2.0, vessel_radius: 0.002, bend_radius_1: 0.02, bend_angle_1: 1.2, bend_radius_2: 0.015, bend_angle_2: 0.8, tip_angle: 0.6, tip_start: -0.01, speed: 0.04, friction: 0.1}
+      steps: 90
+      iterations: 10
+      fallback: 0.05
+logging: {project: learned-solvers}
