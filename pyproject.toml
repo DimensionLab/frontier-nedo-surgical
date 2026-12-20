@@ -40,5 +40,3 @@ select = ["E", "F", "UP", "B", "SIM", "I"]
 
 # In the Frontier monorepo the NeDO extension is a sibling workspace member; the standalone
 # repository installs it from its own repository.
-[tool.uv.sources]
-frontier-nedo = { workspace = true }
